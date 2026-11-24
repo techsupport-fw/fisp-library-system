@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="card">
+        <h2>Borrowing Rules</h2>
+        <div class="form-row">
+          <div><label for="maxBooks">Maximum Books per Member</label><input id="maxBooks" type="number" min="1"></div>
+          <div><label for="loanDays">Loan Period (days)</label><input id="loanDays" type="number" min="1"></div>
+        </div>
+        <p class="muted" style="margin-top:10px">Applies to future loans. Existing loans keep their original due dates. Set according to your school policy.</p>
+        <div class="btns"><button class="btn-sm primary" id="saveRules" type="button">Save Rules</button></div>
+      </div>
+      <div class="card">
+        <h2>Staff & Permissions</h2>
+        <div class="table-wrap"><table><thead><tr><th>Staff</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+        <h2 style="margin-top:22px">Add Staff</h2>
+        <p class="muted">Create the user in Firebase Authentication first, then enter the User UID here</p>
+        <div class="form-row" style="margin-top:8px">
+          <div><label for="uid">User UID</label><input id="uid"></div>
+          <div><label for="uname">Name</label><input id="uname"></div>
+          <div><label for="urole">Role</label><select id="urole" style="width:100%"><option value="librarian">Librarian</option><option value="admin">Administrator</option></select></div>
+        </div>
+        <div class="btns"><button class="btn-sm primary" id="addUser" type="button">Add Staff</button></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

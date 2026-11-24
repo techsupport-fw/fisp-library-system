@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borrow & Return | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="tabs"><button id="tabBorrow" type="button">Borrow a Book</button><button id="tabReturn" type="button">Return a Book</button></div>
+      <div class="card">
+        <label for="scan" style="margin-top:0">Book ID (scan the QR or type and press Enter)</label>
+        <div class="scan-row"><input id="scan" autocomplete="off" autofocus placeholder="FISP-LIB-000001"><button class="btn-sm" id="camBtn" type="button">Open Camera</button><button class="btn-sm" id="soundBtn" type="button">Sound: On</button></div>
+        <div id="reader" hidden></div>
+        <div id="memberBox">
+          <label for="memberQ">Borrower (type name or student ID)</label>
+          <input id="memberQ" autocomplete="off" placeholder="Search members">
+          <div class="matches" id="matches"></div>
+        </div>
+        <div id="info"></div>
+        <div class="btns"><button class="btn-sm primary" id="confirm" type="button" disabled>Record Loan</button></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="borrow.js"></script>
+</body>
+</html>

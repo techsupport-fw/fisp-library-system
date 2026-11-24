@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="card">
+        <h2 id="formTitle">Add Book</h2>
+        <div class="form-row">
+          <div style="grid-column: span 2"><label for="title">Title</label><input id="title"></div>
+          <div><label for="author">Author</label><input id="author"></div>
+          <div><label for="publisher">Publisher</label><input id="publisher"></div>
+          <div><label for="year">Publication Year</label><input id="year" inputmode="numeric" maxlength="4" placeholder="e.g. 2024"></div>
+          <div><label for="isbn">ISBN</label><input id="isbn" placeholder="e.g. 978-616-..."></div>
+          <div><label for="language">Language</label><input id="language" list="langList" placeholder="Choose or type"></div>
+          <div style="grid-column: span 2"><label for="collection">Collection</label><input id="collection" placeholder="Type a name, e.g. Fairy tales, Science"><div id="swatches" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px 6px"></div><div id="collPreview"></div><input type="hidden" id="collectionColor"></div>
+          <div><label for="category">Category</label><input id="category" placeholder="Type your own, e.g. Fairy tales, Science"></div>
+          <div><label for="price">Price (THB)</label><input id="price" inputmode="decimal" placeholder="e.g. 250"></div>
+          <div><label for="callNumber">Call Number</label><input id="callNumber" placeholder="e.g. 595.7 S123"></div>
+          <div id="copiesWrap"><label for="copies">Number of Copies</label><input id="copies" type="number" min="1" max="50" value="1"></div>
+        </div>
+        <datalist id="langList"><option value="Thai"><option value="English"><option value="Thai–English"><option value="Chinese"><option value="Japanese"></datalist>
+        <p class="muted" style="margin-top:10px">Book IDs are generated automatically (FISP-LIB-000001, FISP-LIB-000002 ...). Every copy has its own ID and QR code.</p>
+        <div class="btns"><button class="btn-sm primary" id="save" type="button">Save</button><button class="btn-sm" id="clear" type="button">Clear Form</button></div>
+      </div>
+      <div class="card" id="newBox" hidden>
+        <div class="bar"><h2>QR Codes for Newly Added Books</h2><button class="btn-sm primary" id="printNew" type="button">Print Labels</button></div>
+        <div class="stickers" id="newStickers"></div>
+      </div>
+      <div class="card">
+        <div class="bar"><h2>Book List <small id="count"></small></h2><input id="q" placeholder="Search ID, title, author, ISBN, category"><select id="by" aria-label="Added by"></select><select id="cols" aria-label="Labels per row"><option value="2">2 labels per row</option><option value="3">3 labels per row</option><option value="4">4 labels per row</option></select><button class="btn-sm primary" id="printSel" type="button">Print Selected Labels (0)</button><button class="btn-sm" id="printAll" type="button">Print All Filtered</button></div>
+        <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selAllBooks" style="width:auto" aria-label="Select all"></th><th>Book ID</th><th>Title</th><th>Author</th><th>Category</th><th>Call Number</th><th>Price (THB)</th><th>Collection</th><th>Status</th><th></th></tr></thead><tbody id="body"></tbody></table></div>
+      </div>
+    </main>
+  </div>
+  <div id="printArea"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="books.js"></script>
+</body>
+</html>

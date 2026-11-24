@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="quick">
+        <a href="borrow.html">Borrow a Book</a>
+        <a href="borrow.html?mode=return">Return a Book</a>
+        <a href="books.html">Add Book</a>
+        <a href="members.html">Add Member</a>
+        <span id="todayStatus" class="badge" style="margin-left:auto;align-self:center"></span>
+      </div>
+
+      <section class="stats" aria-label="Overview">
+        <div class="stat"><span>Total Books</span><strong id="statBooks">–</strong></div>
+        <div class="stat"><span>Total Members</span><strong id="statMembers">–</strong></div>
+        <div class="stat"><span>Currently on Loan</span><strong id="statBorrowed">–</strong></div>
+        <div class="stat warn"><span>Overdue</span><strong id="statOverdue">–</strong></div>
+      </section>
+
+      <section class="grid2">
+        <div class="card">
+          <h2>Recent Borrow & Return Activity</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Borrower</th><th>Borrow Date</th><th>Status</th></tr></thead>
+              <tbody id="recentBody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card"><h2>Overdue Books</h2><ul class="list" id="overdueList"><li class="empty">Loading...</li></ul></div>
+          <div class="card"><h2>Top 5 Borrowers</h2><ul class="list" id="topList"><li class="empty">Loading...</li></ul></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

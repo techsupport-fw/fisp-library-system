@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost Books | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="card">
+        <h2>Find unreturned books</h2>
+        <div class="form-row">
+          <div><label for="from">Borrowed from</label><input id="from" type="date"></div>
+          <div><label for="to">Borrowed to</label><input id="to" type="date"></div>
+          <div><label for="minOver">Overdue at least (days)</label><input id="minOver" type="number" min="0" value="1"></div>
+          <div><label for="q">Search</label><input id="q" placeholder="Book, borrower, student ID or grade"></div>
+        </div>
+        <div class="btns"><button class="btn-sm primary" id="search" type="button">Search</button><button class="btn-sm" id="clearF" type="button">Clear</button></div>
+        <p class="muted" style="margin-top:10px">You can search at any time. Leave the dates empty to search all time. Use 0 days to include books that are not yet overdue.</p>
+      </div>
+      <div class="card">
+        <div class="bar"><h2>Unreturned books <small id="found"></small></h2><button class="btn-sm primary" id="markSel" type="button">Mark Selected as Lost</button></div>
+        <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selAll" style="width:auto" aria-label="Select all"></th><th>Book ID</th><th>Title</th><th>Borrower</th><th>Borrow Date</th><th>Due Date</th><th>Days Out</th><th>Days Overdue</th><th>Price (THB)</th></tr></thead><tbody id="foundBody"><tr><td colspan="9" class="empty">Press Search to list unreturned books</td></tr></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="bar"><h2>Lost books <small id="count"></small></h2><button class="btn-sm" id="printStudents" type="button">Print by Student</button><button class="btn-sm primary" id="printList" type="button">Print Report</button></div>
+        <p class="muted" style="margin-bottom:10px">Books you confirmed as lost. Print the report or notices for the Office. Days out are counted from the borrow date to today.</p>
+        <div class="table-wrap"><table><thead><tr><th>Book ID</th><th>Title</th><th>Borrower</th><th>Borrow Date</th><th>Due Date</th><th>Days Out</th><th>Price (THB)</th><th>Marked Lost</th><th></th></tr></thead><tbody id="body"></tbody></table></div>
+      </div>
+    </main>
+  </div>
+  <div id="printArea"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="lost.js"></script>
+</body>
+</html>

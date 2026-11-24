@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    // เจ้าหน้าที่ที่ได้รับสิทธิ์และไม่ถูกปิดใช้งาน
+    function isStaff() {
+      return hasProfile() && profile().role in ['admin', 'librarian'] && profile().get('active', true) == true;
+    }
+    function isAdmin() { return isStaff() && profile().role == 'admin'; }
+
+    // ผู้ใช้อ่านสิทธิ์ของตัวเองได้ ส่วนการจัดการเจ้าหน้าที่ทำได้เฉพาะ admin
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // ตั้งค่าระบบ: admin แก้ได้ แต่ตัวนับ Book ID ให้เจ้าหน้าที่ทุกคนอัปเดตได้
+    match /settings/{doc} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /settings/counters {
+      allow read, write: if isStaff();
+    }
+
+    match /members/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    match /books/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    // ประวัติยืม–คืน: สร้าง/ปิดรายการได้ แต่ลบได้เฉพาะ admin
+    match /transactions/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    match /calendarEvents/{id} {
+      allow read: if isStaff();
+      allow write: if isStaff();
+    }
+  }
+}

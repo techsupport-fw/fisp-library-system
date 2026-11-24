@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Calendar | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <p class="muted" id="hours"></p>
+      <div class="cal-layout">
+        <div class="card">
+          <div class="cal-head"><h2 id="monthTitle"></h2><button class="btn-sm" id="prev" type="button" aria-label="Previous month">‹</button><button class="btn-sm" id="todayBtn" type="button">Today</button><button class="btn-sm" id="next" type="button" aria-label="Next month">›</button></div>
+          <div class="cal" id="cal"></div>
+          <div class="legend"><span>Gray = Saturday–Sunday (closed)</span><span>Red = special closure</span><span>Blue label = special event</span></div>
+        </div>
+        <div class="card">
+          <h2 id="dayTitle"></h2>
+          <span id="dayStatus" class="badge"></span>
+          <div id="dayList" style="margin-top:10px"></div>
+          <h2 style="margin-top:20px">Add an item for this day</h2>
+          <label class="radio"><input type="radio" name="type" id="typeClosed" checked> Closed</label>
+          <label class="radio"><input type="radio" name="type" id="typeEvent"> Special event</label>
+          <input id="title" style="margin-top:8px">
+          <div class="btns"><button class="btn-sm primary" id="add" type="button">Add</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>

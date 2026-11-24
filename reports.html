@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports & Statistics | Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div class="card">
+        <div class="form-row">
+          <div><label for="from">From</label><input id="from" type="date"></div>
+          <div><label for="to">To</label><input id="to" type="date"></div>
+          <div><label for="grade">Grade</label><select id="grade" style="width:100%"></select></div>
+        </div>
+        <div class="btns"><button class="btn-sm primary" id="run" type="button">Show report</button><button class="btn-sm" id="xlsx" type="button">Export Excel</button></div>
+      </div>
+      <section class="stats">
+        <div class="stat"><span>Loans in Period</span><strong id="sBorrow">–</strong></div>
+        <div class="stat"><span>Returned</span><strong id="sReturn">–</strong></div>
+        <div class="stat"><span>Not Returned</span><strong id="sOpen">–</strong></div>
+        <div class="stat warn"><span>Currently Overdue</span><strong id="sOver">–</strong></div>
+      </section>
+      <div class="cols2">
+        <div class="card"><h2>Top Borrowers</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Grade</th><th>Count</th></tr></thead><tbody id="people"></tbody></table></div></div>
+        <div class="card"><h2>Most Borrowed Books</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Title</th><th>ID</th><th>Count</th></tr></thead><tbody id="popular"></tbody></table></div></div>
+      </div>
+      <div class="card"><h2>Overdue Items</h2><div class="table-wrap"><table><thead><tr><th>Title</th><th>Borrower</th><th>Due Date</th><th>Days Overdue</th></tr></thead><tbody id="late"></tbody></table></div></div>
+      <div class="card"><h2>Borrow & Return Records for Selected Period</h2><div class="table-wrap"><table><thead><tr><th>Title</th><th>Borrower</th><th>Borrow Date</th><th>Due Date</th><th>Return Date</th></tr></thead><tbody id="all"></tbody></table></div></div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="common.js"></script>
+  <script src="reports.js"></script>
+</body>
+</html>

@@ -50,8 +50,7 @@ requireAuth(async () => {
     $('by').value = opts.some((o) => o[0] === cur) ? cur : 'all';
   }
   async function load() {
-    const s = await db.collection('books').get();
-    books = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id));
+    books = (await syncedList('books')).sort((a, b) => a.id.localeCompare(b.id));
     fillBy();
     render();
   }
@@ -167,14 +166,14 @@ requireAuth(async () => {
     $('save').disabled = true; // prevents a double click from saving the same book twice
     try {
       if (editing) {
-        await db.collection('books').doc(editing).update(data);
+        await db.collection('books').doc(editing).update({ ...data, updatedAt: ts() });
         toast('Book updated'); clearForm();
       } else {
         const n = Math.max(1, Math.min(50, parseInt($('copies').value, 10) || 1));
         const ids = await reserveIds(n);
         const batch = db.batch();
         created = ids.map((id) => ({ id, ...data }));
-        created.forEach((b) => batch.set(db.collection('books').doc(b.id), { ...data, bookId: b.id, status: 'available', createdAt: ts(), createdBy: currentStaff.name, createdByUid: currentStaff.uid, createdByEmail: currentStaff.email }));
+        created.forEach((b) => batch.set(db.collection('books').doc(b.id), { ...data, bookId: b.id, status: 'available', createdAt: ts(), updatedAt: ts(), createdBy: currentStaff.name, createdByUid: currentStaff.uid, createdByEmail: currentStaff.email }));
         await batch.commit();
         toast('Added ' + plural(n, 'book') + ' (' + ids[0] + (n > 1 ? ' – ' + ids[n - 1] : '') + ')');
         $('newBox').hidden = false; stickers($('newStickers'), created);
@@ -217,7 +216,7 @@ requireAuth(async () => {
       const h = await db.collection('transactions').where('bookId', '==', did).limit(1).get();
       if (!h.empty) return toast('Cannot delete: this book has borrowing history. Use "Deactivate" instead.', 'error');
       if (!confirm('Permanently delete ' + did + ' "' + b.title + '"?\nThis cannot be undone.')) return;
-      try { await db.collection('books').doc(did).delete(); toast('Deleted ' + did); await load(); }
+      try { await db.collection('books').doc(did).delete(); dropFromCache('books', did); toast('Deleted ' + did); await load(); }
       catch (err) { toast('Delete failed: ' + err.message, 'error'); }
     }
     if (qr) printList(books.filter((b) => b.id === qr));
@@ -232,9 +231,9 @@ requireAuth(async () => {
       const b = books.find((x) => x.id === tid);
       if (b.status === 'borrowed') return toast('This book is on loan and cannot be deactivated', 'error');
       if (b.status === 'lost') return toast('This book is marked lost. Mark it found in Lost Books first.', 'error');
-      await db.collection('books').doc(tid).update({ status: b.status === 'inactive' ? 'available' : 'inactive' });
+      await db.collection('books').doc(tid).update({ status: b.status === 'inactive' ? 'available' : 'inactive', updatedAt: ts() });
       await load();
     }
   };
   load().catch((e) => toast('Failed to load data: ' + e.message, 'error'));
-});ฟฟฟฟฟฟฟฟฟฟ
+});

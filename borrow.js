@@ -47,7 +47,7 @@ requireAuth(async () => {
   const S = await getSettings();
   let mode = new URLSearchParams(location.search).get('mode') === 'return' ? 'return' : 'borrow';
   let book = null, member = null, openTx = null, cam = null;
-  const members = (await db.collection('members').get()).docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.status !== 'inactive');
+  const members = (await syncedList('members')).filter((m) => m.status !== 'inactive');
 
   function setMode(m) {
     mode = m;
@@ -127,13 +127,13 @@ requireAuth(async () => {
           if (!b.exists || b.data().status !== 'available') throw new Error('Book is not available');
           t.set(tref, { bookId: book.id, bookTitle: book.title, memberId: member.id, memberName: member.name,
             borrowedAt: ts(), dueDate: firebase.firestore.Timestamp.fromDate(due), returnedAt: null, status: 'open', staff: currentStaff.email });
-          t.update(bref, { status: 'borrowed' });
+          t.update(bref, { status: 'borrowed', updatedAt: ts() });
         });
         toast('Loan recorded: ' + book.title); soundDone();
       } else {
         const batch = db.batch();
         batch.update(db.collection('transactions').doc(openTx.id), { status: 'returned', returnedAt: ts(), returnStaff: currentStaff.email });
-        batch.update(db.collection('books').doc(book.id), { status: 'available' });
+        batch.update(db.collection('books').doc(book.id), { status: 'available', updatedAt: ts() });
         await batch.commit();
         const late = daysOverdue(openTx);
         toast('Returned: ' + book.title + (late ? ' (overdue by ' + late + (late === 1 ? ' day' : ' days') + ')' : ''), late ? 'error' : 'info'); soundDone();

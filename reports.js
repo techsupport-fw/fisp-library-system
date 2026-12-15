@@ -6,7 +6,7 @@ requireAuth(async () => {
   $('from').value = iso(new Date(now.getFullYear(), now.getMonth(), 1)); $('to').value = iso(now);
 
   const mem = {};
-  (await db.collection('members').get()).docs.forEach((d) => { mem[d.id] = d.data(); });
+  (await syncedList('members')).forEach((m) => { mem[m.id] = m; });
   const grades = [...new Set(Object.values(mem).map((m) => m.grade).filter(Boolean))].sort();
   $('grade').innerHTML = '<option value="">All grades</option>' + grades.map((g) => `<option>${esc(g)}</option>`).join('');
 

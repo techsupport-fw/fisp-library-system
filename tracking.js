@@ -4,10 +4,10 @@ requireAuth(async () => {
   let books = [], openBy = {}, lostBy = {};
 
   async function load() {
-    const [b, o, l] = await Promise.all([db.collection('books').get(), db.collection('transactions').where('status', '==', 'open').get(), db.collection('transactions').where('status', '==', 'lost').get()]);
+    const [b, o, l] = await Promise.all([syncedList('books'), db.collection('transactions').where('status', '==', 'open').get(), db.collection('transactions').where('status', '==', 'lost').get()]);
     openBy = {}; o.docs.forEach((d) => { openBy[d.data().bookId] = { id: d.id, ...d.data() }; });
     lostBy = {}; l.docs.forEach((d) => { lostBy[d.data().bookId] = { id: d.id, ...d.data() }; });
-    books = b.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, c) => a.id.localeCompare(c.id));
+    books = b.sort((a, c) => a.id.localeCompare(c.id));
     render();
   }
   function state(b) {
@@ -41,7 +41,7 @@ requireAuth(async () => {
       try {
         const batch = db.batch();
         batch.update(db.collection('transactions').doc(t.id), { status: 'lost', lostAt: ts(), lostNote: note.trim(), lostBy: currentStaff.name });
-        batch.update(db.collection('books').doc(lostId), { status: 'lost' });
+        batch.update(db.collection('books').doc(lostId), { status: 'lost', updatedAt: ts() });
         await batch.commit();
         toast('Marked as lost: ' + b.title); await load();
       } catch (err) { toast('Failed: ' + err.message, 'error'); }

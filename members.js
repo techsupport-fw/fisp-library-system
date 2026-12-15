@@ -5,12 +5,12 @@ requireAuth(async () => {
 
   async function load() {
     const [m, o] = await Promise.all([
-      db.collection('members').get(),
+      syncedList('members'),
       db.collection('transactions').where('status', '==', 'open').get()
     ]);
     counts = {};
     o.docs.forEach((d) => { const id = d.data().memberId; counts[id] = (counts[id] || 0) + 1; });
-    members = m.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name), 'th'));
+    members = m.sort((a, b) => String(a.name).localeCompare(String(b.name), 'th'));
     render();
   }
   function render() {
@@ -38,10 +38,10 @@ requireAuth(async () => {
     try {
       const ref = db.collection('members').doc(studentId);
       if (editing) {
-        await ref.update({ name, firstName, lastName, grade });
+        await ref.update({ name, firstName, lastName, grade, updatedAt: ts() });
       } else {
         if ((await ref.get()).exists) return toast('This student ID already exists', 'error');
-        await ref.set({ studentId, name, firstName, lastName, grade, status: 'active', createdAt: ts() });
+        await ref.set({ studentId, name, firstName, lastName, grade, status: 'active', createdAt: ts(), updatedAt: ts() });
       }
       toast('Member saved');
       clearForm(); await load();
@@ -66,7 +66,7 @@ requireAuth(async () => {
     if (tid) {
       const m = members.find((x) => x.id === tid);
       if (m.status !== 'inactive' && counts[tid]) return toast('Cannot deactivate: ' + plural(counts[tid], 'book') + ' still on loan', 'error');
-      await db.collection('members').doc(tid).update({ status: m.status === 'inactive' ? 'active' : 'inactive' });
+      await db.collection('members').doc(tid).update({ status: m.status === 'inactive' ? 'active' : 'inactive', updatedAt: ts() });
       await load();
     }
   };

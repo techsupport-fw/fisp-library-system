@@ -1,3 +1,13 @@
+// รายการยืมล่าสุด 500 รายการ ใช้นับผู้ยืมสูงสุด — เก็บแคชในเครื่อง 6 ชม. (เก็บเฉพาะชื่อ/รหัสผู้ยืม) เพื่อไม่ต้องอ่าน 500 รายการทุกครั้งที่เปิดหน้านี้
+async function topBorrowerRows() {
+  const KEY = 'fwlib:v1:top500';
+  try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && Date.now() - c.t < 6 * 3600 * 1000) return c.rows; } catch (e) {}
+  const s = await db.collection('transactions').orderBy('borrowedAt', 'desc').limit(500).get();
+  const rows = s.docs.map((d) => ({ memberId: d.data().memberId, memberName: d.data().memberName }));
+  try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
+  return rows;
+}
+
 requireAuth(async () => {
   renderLayout('dashboard', 'Dashboard');
   const $ = (id) => document.getElementById(id);
@@ -22,15 +32,16 @@ requireAuth(async () => {
 
   try {
     // ข้อมูลทั้งหมดอ่านจากชุดเดียวกัน: books, members, transactions
-    const [booksSnap, membersSnap, openSnap, lastSnap] = await Promise.all([
-      db.collection('books').get(),
-      db.collection('members').get(),
+    const [booksAll, membersAll, openSnap, lastSnap, topRows] = await Promise.all([
+      syncedList('books'),
+      syncedList('members'),
       db.collection('transactions').where('status', '==', 'open').get(),
-      db.collection('transactions').orderBy('borrowedAt', 'desc').limit(500).get()
+      db.collection('transactions').orderBy('borrowedAt', 'desc').limit(10).get(),
+      topBorrowerRows()
     ]);
 
-    const books = booksSnap.docs.filter((d) => d.data().status !== 'inactive');
-    const members = membersSnap.docs.filter((d) => d.data().status !== 'inactive');
+    const books = booksAll.filter((b) => b.status !== 'inactive');
+    const members = membersAll.filter((m) => m.status !== 'inactive');
     const open = openSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const recent = lastSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const overdue = open.filter((t) => isOverdue(t)).sort((a, b) => toDate(a.dueDate) - toDate(b.dueDate));
@@ -55,7 +66,7 @@ requireAuth(async () => {
 
     // ผู้ยืมสูงสุด 5 อันดับ (นับจากรายการล่าสุดไม่เกิน 500 รายการ ขั้น Reports จะนับตามช่วงวันที่)
     const count = {};
-    recent.forEach((t) => {
+    topRows.forEach((t) => {
       const c = count[t.memberId] || (count[t.memberId] = { name: t.memberName, n: 0 });
       c.n++;
     });

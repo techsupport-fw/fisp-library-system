@@ -103,6 +103,68 @@ async function getSettings() {
 const norm = (s) => String(s || '').trim().toUpperCase();
 const ts = () => firebase.firestore.FieldValue.serverTimestamp();
 
+// ---------- แคชรายการ books / members ในเครื่อง (ลดการอ่าน Firestore) ----------
+// โหลดทั้งคอลเลกชัน "ครั้งเดียว" แล้วครั้งต่อไปดึงเฉพาะเอกสารที่ถูกแก้ไขใหม่ (ดูจากฟิลด์ updatedAt)
+// สำคัญ: ทุกที่ที่เขียน books / members ต้องใส่ updatedAt: ts() ด้วย ไม่เช่นนั้นเครื่องอื่นจะไม่เห็นการเปลี่ยนแปลงจนกว่าจะโหลดเต็มรอบถัดไป (ทุก 24 ชม.)
+const CACHE_PREFIX = 'fwlib:v1:', FULL_REFRESH_MS = 24 * 3600 * 1000;
+const _mem = {};
+const _isTs = (v) => !!v && typeof v === 'object' && typeof v.toMillis === 'function' && 'seconds' in v;
+function _enc(v) {
+  if (_isTs(v)) return { __ts: [v.seconds, v.nanoseconds] };
+  if (Array.isArray(v)) return v.map(_enc);
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { o[k] = _enc(v[k]); }); return o; }
+  return v;
+}
+function _dec(v) {
+  if (Array.isArray(v)) return v.map(_dec);
+  if (v && typeof v === 'object') {
+    if (Array.isArray(v.__ts)) return new firebase.firestore.Timestamp(v.__ts[0], v.__ts[1]);
+    const o = {}; Object.keys(v).forEach((k) => { o[k] = _dec(v[k]); }); return o;
+  }
+  return v;
+}
+function _readCache(name) {
+  if (_mem[name]) return _mem[name];
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + name);
+    if (raw) { const c = JSON.parse(raw); if (c && c.docs) { c.docs = _dec(c.docs); return (_mem[name] = c); } }
+  } catch (e) { /* ignore a corrupt cache: it will be reloaded in full */ }
+  return null;
+}
+function _writeCache(name, c) {
+  _mem[name] = c;
+  try { localStorage.setItem(CACHE_PREFIX + name, JSON.stringify({ full: c.full, last: c.last, docs: _enc(c.docs) })); }
+  catch (e) { /* storage full or blocked: keep the in-memory copy only */ }
+}
+// คืนรายการ [{id, ...data}] ของคอลเลกชัน (books หรือ members) โดยอ่านจาก Firestore เฉพาะรายการที่เปลี่ยน
+async function syncedList(name) {
+  let c = _readCache(name);
+  const take = (d) => {
+    const data = d.data(); c.docs[d.id] = data;
+    if (_isTs(data.updatedAt)) c.last = Math.max(c.last, data.updatedAt.toMillis());
+  };
+  if (!c || !c.full || Date.now() - c.full > FULL_REFRESH_MS) {
+    const snap = await db.collection(name).get();
+    c = { full: Date.now(), last: 0, docs: {} };
+    snap.docs.forEach(take);
+  } else {
+    const snap = await db.collection(name).where('updatedAt', '>=', firebase.firestore.Timestamp.fromMillis(c.last)).get();
+    snap.docs.forEach(take);
+  }
+  _writeCache(name, c);
+  return Object.keys(c.docs).map((id) => ({ id, ...c.docs[id] }));
+}
+// ลบเอกสารออกจากแคชหลังลบจริงใน Firestore (การลบตรวจจับจากเครื่องอื่นไม่ได้จนกว่าจะโหลดเต็มรอบถัดไป)
+function dropFromCache(name, id) {
+  const c = _readCache(name);
+  if (c) { delete c.docs[id]; _writeCache(name, c); }
+}
+// ล้างแคชทั้งหมด (เรียกตอนออกจากระบบ เพื่อไม่ให้รายชื่อนักเรียนค้างในเครื่องที่ใช้ร่วมกัน)
+function forgetAllCaches() {
+  Object.keys(_mem).forEach((k) => delete _mem[k]);
+  try { Object.keys(localStorage).filter((k) => k.indexOf('fwlib:') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+}
+
 // ---------- ปฏิทินห้องสมุด ----------
 // เปิดจันทร์–ศุกร์ (ปิดเสาร์–อาทิตย์เสมอ) วันอื่นที่ปิดหรือมีกิจกรรมบันทึกใน calendarEvents
 const dateKey = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };

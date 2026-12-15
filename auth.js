@@ -34,5 +34,6 @@ function requireAdmin(onReady) {
 }
 
 function logout() {
+  if (typeof forgetAllCaches === 'function') forgetAllCaches();
   auth.signOut().then(() => location.replace('index.html'));
 }

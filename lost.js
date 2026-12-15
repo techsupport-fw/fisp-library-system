@@ -21,12 +21,12 @@ requireAuth(async () => {
     const [o, l, b, m] = await Promise.all([
       db.collection('transactions').where('status', '==', 'open').get(),
       db.collection('transactions').where('status', '==', 'lost').get(),
-      db.collection('books').get(), db.collection('members').get()
+      syncedList('books'), syncedList('members')
     ]);
     openTx = o.docs.map((d) => ({ id: d.id, ...d.data() }));
     lostTx = l.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, c) => toDate(a.lostAt) - toDate(c.lostAt));
-    books = {}; b.docs.forEach((d) => { books[d.id] = d.data(); });
-    members = {}; m.docs.forEach((d) => { members[d.id] = d.data(); });
+    books = {}; b.forEach((x) => { books[x.id] = x; });
+    members = {}; m.forEach((x) => { members[x.id] = x; });
     if (searched) runSearch(); renderLost();
   }
 
@@ -103,7 +103,7 @@ requireAuth(async () => {
       const batch = db.batch();
       list.slice(i, i + 200).forEach((t) => {
         batch.update(db.collection('transactions').doc(t.id), { status: 'lost', lostAt: ts(), lostNote: note, lostBy: currentStaff.name });
-        batch.update(db.collection('books').doc(t.bookId), { status: 'lost' });
+        batch.update(db.collection('books').doc(t.bookId), { status: 'lost', updatedAt: ts() });
       });
       await batch.commit();
     }
@@ -131,7 +131,7 @@ requireAuth(async () => {
       try {
         const batch = db.batch();
         batch.update(db.collection('transactions').doc(t.id), { status: 'returned', returnedAt: ts(), returnStaff: currentStaff.email, wasLost: true });
-        batch.update(db.collection('books').doc(t.bookId), { status: 'available' });
+        batch.update(db.collection('books').doc(t.bookId), { status: 'available', updatedAt: ts() });
         await batch.commit();
         toast('Marked as found: ' + t.bookTitle); await load();
       } catch (err) { toast('Failed: ' + err.message, 'error'); }
